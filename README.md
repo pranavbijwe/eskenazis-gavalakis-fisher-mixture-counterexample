@@ -93,19 +93,18 @@ g''_{M=1000}(1/2) < -\frac{92977}{10^6} < 0 < \frac{40023}{10^6} < g''_{M=2}(1/2
 - **RB6:** planted wrong-direction and wrong-sign claims rejected ($`I(S_{1/2})<I(S_{1/50})`$; $`g''(1/2)>0`$ at $`M=100,1000`$; $`g''(1/2)<0`$ at $`M=2`$).
 - **RB7:** degenerate $`M=1`$ strict ordering $`I(S_{1/50})<I(S_{1/2})`$ rejected (both equal $`1`$).
 
-### What is kernel-checked in Lean 4 vs interval-certified
+### Scope of Lean 4 Formalization
 
-`lean/EskenazisFisherCounterexample.lean` is a standalone zero-Mathlib Lean 4.37.1 file (`set_option autoImplicit false`, `0` warnings, `0` `sorry`, `0` custom axioms, `0` `native_decide`; 23 public theorems, compiles in under 1 second). It **kernel-checks**:
+`lean/EskenazisFisherCounterexample.lean` is a standalone zero-Mathlib Lean 4.37.1 file (`set_option autoImplicit false`, `0` warnings, `0` `sorry`, `0` custom axioms, `0` `native_decide`; 23 public theorems, compiles in under 1 second).
 
-1. Exact 4-component mixture variance and weight algebra: unit-norm identity $`p+(q-p)=q`$ and $`1^2+7^2=50`$; weight numerators summing to $`q^2`$ (all $`1/4`$ at $`p=1,q=2`$); exact variance numerators and the $`t`$-independent mean $`(1+M)/2`$; cleared values $`(50,49001,1049,50000)/50`$ at $`t=1/50,M=1000`$; exact swap symmetry $`t\leftrightarrow1-t`$; coalescence and first-order cancellation versus second-order addition at $`t=1/2`$.
-2. The exact 4-term cleared Cauchy–Schwarz / Titu inequality
-```math
-\Bigl(\sum_{i=1}^4 a_i\Bigr)^2\prod_{j=1}^4 w_j \le \Bigl(\sum_{i=1}^4 w_i\Bigr)\Bigl(\sum_{i=1}^4 a_i^2\prod_{j\ne i} w_j\Bigr)
-```
-for all integers $`a_i`$ and nonnegative denominators $`w_i`$, via the exact six-square identity; this is the algebraic core of the pointwise bound underlying the analytic tail estimate.
-3. All exact rational interval separations, Cramér–Rao bracket, sign opposition for $`g''(1/2)`$ at $`M=1000`$ versus $`M=2`$, and the critical bracket $`67.3416200057<M_*<67.3416203707`$.
-
-The transcendental integral enclosures (values of $`I(S_t)`$ and $`g''(1/2)`$) are certified by the two independent 256-bit interval engines in `verify/verify_eskenazis_fisher.py`, not re-proved analytically in Lean.
+- **Formally kernel-checked in Lean 4 (`lean/EskenazisFisherCounterexample.lean`, zero Mathlib, 23 theorems):**
+  1. Exact 4-component mixture variance and weight algebra over `Int`: `v1Num..v4Num`, `variance_sum_general`, `mean_variance_cleared`, `cleared_variances_t_1_50_M_1000`, `unit_norm_t_plus_one_minus_t`, `unit_norm_sqrt50`, `w11`/`w22`/`w12`, `weights_sum_general`, `weights_half_all_quarter`, `variance_symmetry_swap` ($`t \leftrightarrow 1-t`$), `midpoint_variances_equal`, `mixed_slopes_sum_zero`, `midpoint_first_order_cancellation`, `midpoint_second_order_adds`, and `moving_weights_second_order`.
+  2. The exact 4-term cleared Cauchy–Schwarz / Titu inequality (`titu4_six_squares`, `titu4_inequality`, `titu4_equal_weights`) for all integers $`a_i`$ and nonnegative integer denominators $`w_i`$:
+     ```math
+     \Bigl(\sum_{i=1}^4 a_i\Bigr)^2\prod_{j=1}^4 w_j \le \Bigl(\sum_{i=1}^4 w_i\Bigr)\Bigl(\sum_{i=1}^4 a_i^2\prod_{j\ne i} w_j\Bigr).
+     ```
+  3. Exact `Rat` inequalities checking the separation and sign orderings of the hardcoded outward-rounded rational interval endpoints reported by the two numerical engines (`engine1_interval_separation`, `engine2_interval_separation`, `cramer_rao_bracket`, `gpp_sign_opposition`, `mstar_bracket`, `mstar_endpoint_signs`).
+- **Proved in prose / verified computationally outside Lean 4:** Gaussian densities, probability measures, Fisher information integrals $`I(S_t)`$, and derivatives $`g''(1/2)`$ are **not** defined inside Lean 4. The transcendental integral enclosures for $`I(S_0)`$, $`I(S_{1/2})`$, $`I(S_{1/50})`$, $`g''(1/2)`$ at $`M \in \{1, 2, 100, 1000\}`$, the critical threshold bracket $`M_* \in [67.3416200057, 67.3416203707]`$, the smooth-perturbation check, and all 7 Red-Beam controls are certified outside Lean 4 by the two independent 256-bit interval-arithmetic engines (`mpmath.iv` and `flint.arb`) in `verify/verify_eskenazis_fisher.py`. The analytic tail bounds, uniform dominated-convergence justification for differentiating under the integral sign, the symmetry-reduced formula for $`g''(1/2)`$, and perturbation continuity are proved in prose in `PROOF.md`.
 
 ---
 
@@ -115,7 +114,7 @@ The transcendental integral enclosures (values of $`I(S_t)`$ and $`g''(1/2)`$) a
 | :--- | :--- |
 | [`PROOF.md`](PROOF.md) | Complete self-contained proof: explicit counterexample, strict local maximum and $`M_*`$ threshold, elementary and Cauchy–Schwarz tail bounds, uniform DCT justification for $`g''(1/2)`$, sharp symmetry-reduced formula, dual-engine table, Lean summary, controls, and scope. |
 | [`verify/verify_eskenazis_fisher.py`](verify/verify_eskenazis_fisher.py) | Standalone dual-engine verifier (`mpmath.iv` + `flint.arb`, 256-bit; exact 10^-6 rational chains, outward-rounded 12/21-decimal brackets matched to Lean, $`M_*\in[67.3416200057,67.3416203707]`$, smooth-perturbation check, 7/7 Red-Beam controls; runs in about 1.4 s). |
-| [`lean/EskenazisFisherCounterexample.lean`](lean/EskenazisFisherCounterexample.lean) | Standalone zero-Mathlib Lean 4.37.1 kernel formalization (mixture variance/weight algebra, $`t\leftrightarrow1-t`$ symmetry, 4-term Titu/Cauchy–Schwarz six-square identity, rational interval and sign certificates). |
+| [`lean/EskenazisFisherCounterexample.lean`](lean/EskenazisFisherCounterexample.lean) | Standalone zero-Mathlib Lean 4.37.1 algebraic and rational-separation core (mixture variance/weight algebra, $`t\leftrightarrow1-t`$ symmetry, 4-term Titu/Cauchy–Schwarz six-square identity, rational interval-endpoint separation checks). |
 | [`verify/audit_lean.py`](verify/audit_lean.py) | Mechanical Lean auditor (forbidden-token scan, `autoImplicit false`, exhaustive `#print axioms`, anti-vacuity structure check). |
 | [`verify/replay.sh`](verify/replay.sh) | One-command replay: dual-engine Python verifier, Lean type-check, and strict Lean audit. |
 | [`verify/verify.log`](verify/verify.log) | Captured output of the verifier (all checks pass). |
